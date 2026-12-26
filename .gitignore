@@ -1,0 +1,20 @@
+# Dumps e dados sensíveis do aparelho
+data/
+Log/
+*.log
+*.bak
+
+# Conteúdo das pastas de trabalho (mantém apenas .gitkeep)
+output/*
+!output/.gitkeep
+input/*
+!input/.gitkeep
+
+# FDLs extras baixados pelo usuário (mantém README.md e FDLs raiz padrão)
+fdl/*/*
+!fdl/README.md
+
+# Temporários do sistema
+Thumbs.db
+Desktop.ini
+*.tmp

@@ -1,0 +1,2 @@
+# Pasta de arquivos dump (backups lidos do aparelho)
+# Os arquivos .bin/.img/.xml gerados aqui são ignorados pelo Git.

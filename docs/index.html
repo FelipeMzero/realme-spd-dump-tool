@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Realme SPD Dump Tool — Utilitário Unisoc em pt-BR</title>
+  <meta name="description" content="Ferramenta interativa em pt-BR baseada em spd_dump para listar partições, fazer dump em output/, gravar arquivos de input/ e apagar userdata em aparelhos Realme Unisoc.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#topo" class="brand">
+        <span class="brand-dot"></span>
+        <span>Realme SPD Tool</span>
+      </a>
+      <nav class="nav">
+        <a href="#menus">Menus</a>
+        <a href="#compatibilidade">Compatibilidade</a>
+        <a href="#pastas">Pastas</a>
+        <a href="#como-usar">Como usar</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="topo">
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <span class="badge">pt-BR • Windows • Unisoc / Spreadtrum</span>
+          <h1>Controle total de partições <span class="accent">Realme Unisoc</span> em um só menu.</h1>
+          <p class="lead">
+            Script interativo construído sobre o <strong>spd_dump.exe</strong> com perfis para toda a linha
+            Realme Unisoc, backups automáticos na pasta <code>output/</code> e gravação segura a partir de <code>input/</code>.
+          </p>
+          <div class="hero-actions">
+            <a href="#compatibilidade" class="btn btn-primary">Ver modelos compatíveis</a>
+            <a href="#como-usar" class="btn btn-ghost">Guia rápido</a>
+          </div>
+        </div>
+
+        <div class="hero-terminal" aria-label="Prévia interativa do menu">
+          <div class="terminal-bar">
+            <span></span><span></span><span></span>
+            <small>iniciar.bat — realme_tool.ps1</small>
+          </div>
+          <div class="terminal-body">
+            <div class="term-title">REALME SPD DUMP TOOL (pt-BR)</div>
+            <div class="term-sub">Perfil ativo: Realme Note 50 (RMX3834) • UMS9230</div>
+            <div class="term-menu" id="termMenu">
+              <button class="term-item active" data-op="1">[1] Listar partições</button>
+              <button class="term-item" data-op="2">[2] Dump de arquivos (output\)</button>
+              <button class="term-item" data-op="3">[3] Gravação de arquivos (input\)</button>
+              <button class="term-item danger" data-op="4">[4] Erase userdata</button>
+            </div>
+            <div class="term-output" id="termOutput"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="menus" class="section">
+      <div class="container">
+        <div class="section-head">
+          <h2>4 operações principais, organizadas em submenus</h2>
+          <p>Interface clara em português, com validação de tamanho de arquivo e confirmação antes de gravar ou apagar.</p>
+        </div>
+
+        <div class="cards-grid">
+          <article class="card">
+            <div class="card-num">01</div>
+            <h3>Listar partições</h3>
+            <p>Consulta a tabela de partições direto do aparelho (<code>p</code>), exporta XML para <code>output/</code> ou exibe a tabela local conhecida.</p>
+          </article>
+          <article class="card">
+            <div class="card-num">02</div>
+            <h3>Dump de arquivos</h3>
+            <p>Salva partição individual, backup completo (<code>r all</code>), leve (<code>r all_lite</code>), segurança rápida ou <code>read_part</code> em <strong>output/</strong>.</p>
+          </article>
+          <article class="card">
+            <div class="card-num">03</div>
+            <h3>Gravação de arquivos</h3>
+            <p>Lê arquivos novos direto de <strong>input/</strong> com gravação individual, em lote ou fluxo seguro de <code>miscdata.bin</code> + erase userdata.</p>
+          </article>
+          <article class="card card-danger">
+            <div class="card-num">04</div>
+            <h3>Erase userdata</h3>
+            <p>Apaga apenas <code>userdata</code>, executa wipe completo (<code>userdata</code>, <code>cache</code> e <code>metadata</code>) ou partição específica após digitar <code>APAGAR</code>.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="compatibilidade" class="section section-alt">
+      <div class="container">
+        <div class="section-head">
+          <h2>Compatibilidade Realme (Unisoc)</h2>
+          <p>Filtre por modelo, código RMX ou plataforma SoC. Modelos MediaTek/Qualcomm não utilizam <code>spd_dump</code>.</p>
+        </div>
+
+        <div class="filter-row">
+          <input type="search" id="searchInput" placeholder="Buscar modelo, RMX ou SoC (ex: RMX3834, C53, SC9863A)...">
+          <select id="socFilter" aria-label="Filtrar por plataforma">
+            <option value="todos">Todas as plataformas</option>
+            <option value="UMS9230">UMS9230 (T606 / T612 / T616)</option>
+            <option value="SC9863A">SC9863A / SC9863A1</option>
+            <option value="UMS512">UMS512 (T610 / T618)</option>
+            <option value="UMS9620">UMS9620 / UMS9621</option>
+          </select>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Perfil</th>
+                <th>SoC</th>
+                <th>Modelos Realme</th>
+                <th>FDL1 / FDL2 / exec_addr</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="compatBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="pastas" class="section">
+      <div class="container">
+        <div class="section-head">
+          <h2>Organização das pastas</h2>
+          <p>Separação simples para evitar misturar backups originais com arquivos novos de gravação.</p>
+        </div>
+
+        <div class="folders-grid">
+          <div class="folder-card">
+            <span class="folder-tag">SAÍDA</span>
+            <h3>output/</h3>
+            <p>Todos os dumps, backups de segurança e arquivos <code>partition_list_*.xml</code> gerados pelo script são salvos aqui automaticamente com data e hora.</p>
+          </div>
+          <div class="folder-card">
+            <span class="folder-tag">ENTRADA</span>
+            <h3>input/</h3>
+            <p>Coloque aqui os arquivos <code>.bin</code> ou <code>.img</code> que deseja gravar. O menu 3 detecta tudo automaticamente e pede confirmação antes de escrever.</p>
+          </div>
+          <div class="folder-card">
+            <span class="folder-tag">MULTI-MODELO</span>
+            <h3>fdl/</h3>
+            <p>Os FDLs do RMX3834 (UMS9230) já vêm prontos na raiz. Para SC9863A, UMS512 ou UMS9620, basta adicionar o par FDL correspondente na subpasta.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="como-usar" class="section section-alt">
+      <div class="container">
+        <div class="section-head">
+          <h2>Como usar em 4 passos</h2>
+        </div>
+
+        <ol class="steps">
+          <li>
+            <strong>Feche outros softwares seriais</strong>
+            <span>Encerre UnlockTool, Android Multi Tool ou qualquer programa que ocupe a porta COM do driver SPRD/Unisoc.</span>
+          </li>
+          <li>
+            <strong>Abra o <code>iniciar.bat</code></strong>
+            <span>Dê um duplo clique para iniciar o menu em português. Se usar outro aparelho, escolha o perfil na opção <code>5</code>.</span>
+          </li>
+          <li>
+            <strong>Conecte em modo BROM</strong>
+            <span>Desligue o celular, segure <strong>VOL -</strong> (ou <strong>VOL +</strong> em alguns modelos) e plugue o cabo em uma porta <strong>USB 2.0 traseira</strong>.</span>
+          </li>
+          <li>
+            <strong>Sempre faça backup primeiro</strong>
+            <span>Antes de gravar ou apagar qualquer coisa, execute um dump de segurança (<code>miscdata</code>, <code>prodnv</code>, <code>persist</code>) para a pasta <code>output/</code>.</span>
+          </li>
+        </ol>
+
+        <div class="warning-box">
+          <strong>Aviso de segurança:</strong> Este repositório não versiona dumps pessoais (<code>data/</code>, <code>Log/</code> e o conteúdo de <code>output/</code> e <code>input/</code> estão no <code>.gitignore</code>). Gravar arquivos incompatíveis pode causar brick permanente. Use por sua conta e risco.
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>Realme SPD Dump Tool • pt-BR</span>
+      <span>Tipografia: <a href="https://fonts.google.com/specimen/Outfit" target="_blank" rel="noopener">Outfit</a></span>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
